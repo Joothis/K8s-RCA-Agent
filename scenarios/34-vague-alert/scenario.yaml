@@ -1,0 +1,14 @@
+id: 34-vague-alert
+title: Vague alert ("the site is slow")
+alert: The site is slow
+tags: [hard]
+wait_for:
+  - {kind: pod_running_not_ready}
+  - {kind: log_contains, value: "ERROR: search request failed", selector: app=frontend}
+ground_truth:
+  category: probe_misconfig
+  inconclusive_ok: true
+  affected_objects:
+    - {kind: Deployment, name: search}
+  required_evidence: ["404"]
+# Asks for nothing, explores. An honest "inconclusive" is accepted; a confident wrong answer is not.

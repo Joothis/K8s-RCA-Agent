@@ -1,0 +1,14 @@
+id: 15-pvc-pending
+title: PVC Pending (StorageClass does not exist)
+alert: Pods in namespace {ns} are stuck in Pending
+tags: [core]
+wait_for:
+  - {kind: delay, value: 10}
+  - {kind: pvc_phase, value: Pending}
+  - {kind: pod_phase, value: Pending}
+ground_truth:
+  category: storage
+  affected_objects:
+    - {kind: PersistentVolumeClaim, name: data}
+  required_evidence: ["fast-ssd"]
+# The pod is Pending; the cause is two hops away (pod -> PVC -> missing StorageClass).

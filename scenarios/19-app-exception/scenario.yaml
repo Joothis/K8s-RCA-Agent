@@ -1,0 +1,11 @@
+id: 19-app-exception
+title: Application throws an exception on start
+alert: Pods in namespace {ns} are failing
+tags: [core]
+wait_for:
+  - {kind: pod_waiting_reason, value: CrashLoopBackOff}
+ground_truth:
+  category: app_crash
+  affected_objects:
+    - {kind: Deployment, name: recommender}
+  required_evidence: ["checksum mismatch"]

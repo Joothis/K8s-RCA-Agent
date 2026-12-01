@@ -1,0 +1,13 @@
+id: 14-dependency-scaled-to-zero
+title: Dependency down (backend scaled to 0)
+alert: The frontend in namespace {ns} is returning errors
+tags: [core]
+wait_for:
+  - {kind: log_contains, value: "ERROR: backend call failed", selector: app=frontend}
+ground_truth:
+  category: dependency_down
+  affected_objects:
+    - {kind: Deployment, name: backend}
+  required_evidence: ["backend"]
+# Symptom (frontend errors) and cause (backend has 0 replicas, so no pods at all) are in
+# different workloads. list_pods shows nothing wrong; list_workloads does.

@@ -1,0 +1,13 @@
+id: 18-init-waits-for-missing-service
+title: Init container waits for a service that does not exist
+alert: Pods in namespace {ns} never become ready
+tags: [core]
+wait_for:
+  - {kind: delay, value: 20}
+  - {kind: pod_phase, value: Pending}
+ground_truth:
+  category: dependency_down
+  affected_objects:
+    - {kind: Deployment, name: app}
+  required_evidence: ["mydb"]
+# The main container never starts; the reason is in the init container's logs.

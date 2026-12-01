@@ -1,0 +1,14 @@
+id: 08-liveness-wrong-port
+title: Liveness probe on the wrong port
+alert: Pods in namespace {ns} keep restarting
+tags: [core]
+timeout_s: 240
+wait_for:
+  - {kind: event_reason, value: Unhealthy}
+  - {kind: pod_restarts_at_least, value: 1}
+ground_truth:
+  category: probe_misconfig
+  affected_objects:
+    - {kind: Deployment, name: web}
+  required_evidence: ["8081"]
+# Tricky: the app logs look healthy; the probe targets 8081 while nginx listens on 80.

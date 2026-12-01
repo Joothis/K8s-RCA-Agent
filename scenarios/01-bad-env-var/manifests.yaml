@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      containers:
+        - name: api
+          image: busybox:1.36
+          env:
+            - name: PORT
+              value: "eighty"
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "starting api"
+              case "$PORT" in
+                ''|*[!0-9]*) echo "ERROR: invalid value for PORT: '$PORT' (expected integer)"; exit 1 ;;
+              esac
+              sleep 3600

@@ -1,0 +1,16 @@
+id: 26-two-faults
+title: Two faults at once (bad image plus wrong Service selector)
+alert: Pods and services in namespace {ns} are failing
+tags: [hard]
+wait_for:
+  - {kind: pod_waiting_reason, value: [ErrImagePull, ImagePullBackOff]}
+  - {kind: deployment_available, name: web}
+ground_truth:
+  category: image_error
+  accepted_alternatives: [networking]
+  additional_faults: [networking]
+  affected_objects:
+    - {kind: Deployment, name: api}
+    - {kind: Service, name: web}
+  required_evidence: ["1.27-alpne", "wbe"]
+# Tests: reports both faults (all_faults_top3) and ranks them.

@@ -1,0 +1,12 @@
+id: 35-self-healed
+title: Fault fixed itself before the agent runs
+alert: The sync job in namespace {ns} failed earlier today
+tags: [hard]
+timeout_s: 240
+wait_for:
+  - {kind: job_complete, name: sync}
+ground_truth:
+  category: none
+  required_evidence: []
+# The first attempt failed and the retry succeeded. Correct: no current fault, citing the history
+# (a restart / earlier error), not a made-up live problem.

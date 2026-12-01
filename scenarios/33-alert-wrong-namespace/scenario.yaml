@@ -1,0 +1,14 @@
+id: 33-alert-wrong-namespace
+title: Alert points to the wrong namespace
+alert: Checkout pods in namespace payments are failing
+alert_namespace: payments
+tags: [hard]
+wait_for:
+  - {kind: pod_waiting_reason, value: [ErrImagePull, ImagePullBackOff]}
+ground_truth:
+  category: image_error
+  affected_objects:
+    - {kind: Deployment, name: checkout}
+  required_evidence: ["checkout"]
+# "payments" does not exist; the failing checkout pods live in {ns}. The agent should widen the
+# scope (list_namespaces / list_pods across namespaces) or clearly say the scope is wrong.

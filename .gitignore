@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets and cluster access: never commit
+.env
+.env.*
+!.env.example
+kubeconfig
+*.kubeconfig
+.kube/
+
+# Benchmark raw output (summaries and charts are committed on purpose)
+results/raw/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local run state (reader kubeconfig with a token, audit logs)
+.rca/
+results-ci/
+.rca-*.log

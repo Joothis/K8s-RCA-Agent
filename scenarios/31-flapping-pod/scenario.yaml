@@ -1,0 +1,14 @@
+id: 31-flapping-pod
+title: Flapping pod (fails one start in three)
+alert: Pods in namespace {ns} restart now and then
+tags: [hard]
+timeout_s: 360
+wait_for:
+  - {kind: pod_restarts_at_least, value: 3}
+  - {kind: log_contains, value: "ECONNRESET", selector: app=worker}
+ground_truth:
+  category: app_crash
+  affected_objects:
+    - {kind: Deployment, name: worker}
+  required_evidence: ["ECONNRESET"]
+# The pod may look Running when inspected; restart history and previous logs tell the story.

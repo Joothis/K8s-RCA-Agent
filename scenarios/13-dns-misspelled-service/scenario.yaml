@@ -1,0 +1,13 @@
+id: 13-dns-misspelled-service
+title: DNS failure from a misspelled service name
+alert: The frontend in namespace {ns} cannot reach its backend
+tags: [core]
+wait_for:
+  - {kind: deployment_available, name: backend}
+  - {kind: log_contains, value: "bad address", selector: app=frontend}
+ground_truth:
+  category: dns
+  affected_objects:
+    - {kind: Deployment, name: frontend}
+  required_evidence: ["bakend"]
+# The error is only in the client app's logs; backend and its Service are healthy.

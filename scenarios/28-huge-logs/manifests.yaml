@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingest
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ingest}
+  template:
+    metadata:
+      labels: {app: ingest}
+    spec:
+      containers:
+        - name: ingest
+          image: python:3.12-alpine
+          command: ["python", "-c"]
+          args:
+            - |
+              import sys
+              line = "DEBUG ingest heartbeat ok shard=%d lag_ms=3 queue=events\n"
+              w = sys.stdout.write
+              for i in range(70000): w(line % i)
+              w("FATAL: config key 'db_url' missing in /etc/ingest/config.yaml\n")
+              for i in range(70000): w(line % i)
+              w("shutting down\n")
+              sys.stdout.flush()
+              sys.exit(1)

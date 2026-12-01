@@ -1,0 +1,13 @@
+id: 21-job-keeps-failing
+title: Job keeps failing until backoffLimit
+alert: The migration job in namespace {ns} did not complete
+tags: [core]
+timeout_s: 300
+wait_for:
+  - {kind: job_failed, name: migrate}
+ground_truth:
+  category: app_crash
+  affected_objects:
+    - {kind: Job, name: migrate}
+  required_evidence: ["migration 0042 failed"]
+# A Job, not a Deployment; the failed pods' logs hold the error.

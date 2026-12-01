@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: billing}
+  template:
+    metadata:
+      labels: {app: billing}
+    spec:
+      containers:
+        - name: billing
+          image: busybox:1.36
+          command: ["sh", "-c", "echo billing up; sleep 3600"]
+          env:
+            - name: STRIPE_API_KEY
+              valueFrom:
+                secretKeyRef: {name: stripe-credentials, key: api-key}

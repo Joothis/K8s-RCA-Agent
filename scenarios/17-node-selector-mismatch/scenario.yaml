@@ -1,0 +1,12 @@
+id: 17-node-selector-mismatch
+title: Node selector matches no node
+alert: Pods in namespace {ns} are stuck in Pending
+tags: [core]
+wait_for:
+  - {kind: event_reason, value: FailedScheduling}
+ground_truth:
+  category: scheduling
+  affected_objects:
+    - {kind: Deployment, name: indexer}
+  required_evidence: ["disktype"]
+# Same symptom as 16, different message: "didn't match Pod's node affinity/selector".

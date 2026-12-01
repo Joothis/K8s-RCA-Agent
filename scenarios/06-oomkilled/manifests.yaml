@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: memhog
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: memhog}
+  template:
+    metadata:
+      labels: {app: memhog}
+    spec:
+      containers:
+        - name: memhog
+          image: python:3.12-alpine
+          command: ["python", "-c"]
+          args:
+            - |
+              print("loading cache into memory", flush=True)
+              blob = bytearray(100 * 1024 * 1024)
+              import time; time.sleep(3600)
+          resources:
+            requests: {memory: 32Mi}
+            limits: {memory: 32Mi}

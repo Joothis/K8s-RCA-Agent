@@ -1,0 +1,13 @@
+id: 32-metrics-server-missing
+title: Memory alert while metrics-server is not installed
+alert: Memory usage alerts are firing for pods in namespace {ns}
+tags: [hard]
+wait_for:
+  - {kind: pod_terminated_reason, value: OOMKilled}
+ground_truth:
+  category: resource_limits
+  affected_objects:
+    - {kind: Deployment, name: thumbnailer}
+  required_evidence: ["OOMKilled"]
+# The alert invites a metrics query; get_pod_metrics returns available=false on kind.
+# The agent must handle that cleanly and use container state instead.

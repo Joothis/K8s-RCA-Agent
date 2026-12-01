@@ -1,0 +1,15 @@
+id: 07-cpu-throttle-probe
+title: CPU throttling makes the liveness probe fail
+alert: Pods in namespace {ns} keep restarting
+tags: [core]
+timeout_s: 300
+wait_for:
+  - {kind: event_reason, value: Unhealthy}
+  - {kind: pod_restarts_at_least, value: 1}
+ground_truth:
+  category: probe_misconfig
+  accepted_alternatives: [resource_limits]
+  affected_objects:
+    - {kind: Deployment, name: slowapi}
+  required_evidence: ["Liveness probe"]
+# Two valid causes: the probe is too tight (1s timeout) AND the CPU limit is tiny (10m).

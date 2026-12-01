@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigjob
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: bigjob}
+  template:
+    metadata:
+      labels: {app: bigjob}
+    spec:
+      containers:
+        - name: bigjob
+          image: busybox:1.36
+          command: ["sh", "-c", "sleep 3600"]
+          resources:
+            requests: {cpu: "64"}

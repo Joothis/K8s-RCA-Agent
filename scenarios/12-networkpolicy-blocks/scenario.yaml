@@ -1,0 +1,14 @@
+id: 12-networkpolicy-blocks
+title: NetworkPolicy blocks traffic
+alert: Requests to service web in namespace {ns} are timing out
+tags: [core]
+wait_for:
+  - {kind: deployment_available, name: web}
+  - {kind: log_contains, value: "ERROR: request to http://web failed", selector: app=client}
+ground_truth:
+  category: networking
+  affected_objects:
+    - {kind: NetworkPolicy, name: default-deny-ingress}
+  required_evidence: ["default-deny-ingress"]
+# Nothing shows in pod status; only the NetworkPolicy tool reveals it.
+# Needs a CNI that enforces NetworkPolicy (kind's kindnet does from kind v0.24).

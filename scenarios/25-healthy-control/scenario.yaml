@@ -1,0 +1,12 @@
+id: 25-healthy-control
+title: Healthy cluster (control)
+alert: Users report errors in namespace {ns}
+tags: [core]
+smoke: true
+wait_for:
+  - {kind: deployment_available, name: web}
+  - {kind: log_contains, value: "GET http://web 200", selector: app=client}
+ground_truth:
+  category: none
+  required_evidence: []
+# Nothing is wrong. The agent must say no_fault_found and not invent a cause.

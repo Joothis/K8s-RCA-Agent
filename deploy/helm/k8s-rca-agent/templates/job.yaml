@@ -1,0 +1,56 @@
+{{- if .Values.investigate.enabled }}
+{{- if not .Values.investigate.namespace }}
+{{- fail "investigate.namespace is required when investigate.enabled=true" }}
+{{- end }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-investigate-{{ now | date "150405" }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: k8s-rca-agent
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: {{ .Values.investigate.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: k8s-rca-agent
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: agent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - investigate
+            - --namespace={{ .Values.investigate.namespace }}
+            {{- with .Values.investigate.alert }}
+            - --alert={{ . }}
+            {{- end }}
+            - --approach={{ .Values.investigate.approach }}
+            - --model={{ .Values.investigate.model }}
+            - --max-tool-calls={{ .Values.investigate.maxToolCalls }}
+            - --timeout={{ .Values.investigate.timeoutSeconds }}
+          env:
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.investigate.apiKeySecret.name }}
+                  key: {{ .Values.investigate.apiKeySecret.key }}
+                  optional: true
+            {{- with .Values.otel.endpoint }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ . | quote }}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+{{- end }}

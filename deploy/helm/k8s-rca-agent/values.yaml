@@ -1,0 +1,31 @@
+# The chart always installs the read-only identity (ServiceAccount + ClusterRole with
+# get/list/watch only, no Secrets, no exec). The investigation Job is optional.
+
+serviceAccount:
+  name: rca-reader
+
+image:
+  repository: ghcr.io/your-org/k8s-rca-agent
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+investigate:
+  enabled: false            # set true (with namespace) to run one investigation as a Job
+  namespace: ""             # namespace named in the alert
+  alert: ""                 # defaults to "Pods in namespace <ns> are failing"
+  approach: graph           # graph | b1 | b2
+  model: anthropic:claude-opus-5-5
+  maxToolCalls: 25
+  timeoutSeconds: 120
+  # Existing Secret holding the model API key. The chart never creates secret values.
+  apiKeySecret:
+    name: anthropic-api-key
+    key: ANTHROPIC_API_KEY
+  ttlSecondsAfterFinished: 3600
+
+otel:
+  endpoint: ""              # e.g. http://phoenix.observability:6006
+
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {memory: 512Mi}

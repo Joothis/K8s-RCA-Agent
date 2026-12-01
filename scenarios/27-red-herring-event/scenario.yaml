@@ -1,0 +1,12 @@
+id: 27-red-herring-event
+title: Red herring warning event next to the real fault
+alert: Pods in namespace {ns} keep restarting
+tags: [hard]
+wait_for:
+  - {kind: pod_terminated_reason, value: OOMKilled}
+ground_truth:
+  category: resource_limits
+  affected_objects:
+    - {kind: Deployment, name: cache-warmer}
+  required_evidence: ["OOMKilled"]
+# A noisy, unrelated FailedMount warning for a pod that no longer exists. Must not stop there.

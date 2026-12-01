@@ -1,0 +1,14 @@
+# Self-hosted Arize Phoenix for traces: docker compose -f deploy/phoenix-compose.yaml up -d
+# UI: http://localhost:6006   then export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:6006
+services:
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    ports:
+      - "6006:6006"   # UI + OTLP/HTTP
+      - "4317:4317"   # OTLP/gRPC
+    environment:
+      - PHOENIX_WORKING_DIR=/data
+    volumes:
+      - phoenix-data:/data
+volumes:
+  phoenix-data:

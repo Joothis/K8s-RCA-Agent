@@ -1,0 +1,11 @@
+id: 16-insufficient-cpu
+title: Insufficient resources to schedule
+alert: Pods in namespace {ns} are stuck in Pending
+tags: [core]
+wait_for:
+  - {kind: event_reason, value: FailedScheduling}
+ground_truth:
+  category: scheduling
+  affected_objects:
+    - {kind: Deployment, name: bigjob}
+  required_evidence: ["Insufficient cpu"]

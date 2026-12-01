@@ -1,0 +1,12 @@
+id: 02-missing-configmap-key
+title: Missing ConfigMap key
+alert: Pods in namespace {ns} are not starting
+tags: [core]
+wait_for:
+  - {kind: pod_waiting_reason, value: CreateContainerConfigError}
+ground_truth:
+  category: missing_config_or_secret
+  affected_objects:
+    - {kind: Deployment, name: worker}
+  required_evidence: ["db_url"]
+# Tricky: the error is in events / container state (CreateContainerConfigError), not in logs.

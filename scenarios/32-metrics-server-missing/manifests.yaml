@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: thumbnailer
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: thumbnailer}
+  template:
+    metadata:
+      labels: {app: thumbnailer}
+    spec:
+      containers:
+        - name: thumbnailer
+          image: python:3.12-alpine
+          command: ["python", "-c"]
+          args:
+            - |
+              print("decoding batch of images", flush=True)
+              frames = [bytearray(8 * 1024 * 1024) for _ in range(10)]
+              import time; time.sleep(3600)
+          resources:
+            limits: {memory: 40Mi}

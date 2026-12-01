@@ -1,0 +1,29 @@
+[project]
+name = "k8s-rca-bench"
+version = "0.0.0"
+description = "Fault-injection benchmark: failure taxonomy, ground truth, runner and scoring."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "k8s-rca-agent-core",
+    "k8s-rca-mcp",
+    "k8s-rca-telemetry",
+    "kubernetes>=37.0.3",
+    "matplotlib>=3.11.2",
+    "pydantic>=2.9",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+rca-bench = "rca_bench.cli:main"
+
+[tool.uv.sources]
+k8s-rca-agent-core = { workspace = true }
+k8s-rca-mcp = { workspace = true }
+k8s-rca-telemetry = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rca_bench"]

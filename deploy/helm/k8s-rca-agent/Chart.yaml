@@ -1,0 +1,6 @@
+apiVersion: v2
+name: k8s-rca-agent
+description: Read-only Kubernetes root-cause analysis agent (read-only RBAC + optional investigation Job)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

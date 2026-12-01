@@ -1,0 +1,12 @@
+id: 22-rbac-denied-in-app
+title: RBAC denied inside the app
+alert: The pod-watcher in namespace {ns} is not reporting anything
+tags: [core]
+wait_for:
+  - {kind: log_contains, value: "forbidden", selector: app=pod-watcher}
+ground_truth:
+  category: rbac
+  affected_objects:
+    - {kind: Deployment, name: pod-watcher}
+  required_evidence: ["forbidden"]
+# The app's own ServiceAccount cannot list pods; the Forbidden error is in its logs.

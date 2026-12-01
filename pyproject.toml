@@ -1,0 +1,71 @@
+[project]
+name = "k8s-rca-agent"
+version = "0.0.0"
+description = "Read-only Kubernetes root-cause analysis agent (MCP + LangGraph) with a fault-injection benchmark."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "k8s-rca-mcp",
+    "k8s-rca-agent-core",
+    "k8s-rca-bench",
+    "k8s-rca-telemetry",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+k8s-rca-mcp = { workspace = true }
+k8s-rca-agent-core = { workspace = true }
+k8s-rca-bench = { workspace = true }
+k8s-rca-telemetry = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "types-PyYAML>=6.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["UP047"]  # TypeVar generics read fine and keep mypy happy on 3.12
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["E501"]
+"packages/mcp_server/src/rca_mcp/testing.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["rca_agent", "rca_bench", "rca_mcp", "rca_telemetry"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = [
+    "packages/mcp_server/src",
+    "packages/agent/src",
+    "packages/bench/src",
+    "packages/telemetry/src",
+]
+
+[[tool.mypy.overrides]]
+module = ["kubernetes.*", "matplotlib.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["rca_mcp.kube"]
+disallow_untyped_calls = false
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["packages", "tests"]

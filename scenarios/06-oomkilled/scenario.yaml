@@ -1,0 +1,12 @@
+id: 06-oomkilled
+title: OOMKilled
+alert: Pods in namespace {ns} keep restarting
+tags: [core]
+smoke: true
+wait_for:
+  - {kind: pod_terminated_reason, value: OOMKilled}
+ground_truth:
+  category: resource_limits
+  affected_objects:
+    - {kind: Deployment, name: memhog}
+  required_evidence: ["OOMKilled"]

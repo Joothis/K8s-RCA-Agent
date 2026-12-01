@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slowapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: slowapi}
+  template:
+    metadata:
+      labels: {app: slowapi}
+    spec:
+      containers:
+        - name: slowapi
+          image: busybox:1.36
+          command: ["sh", "-c", "echo slowapi serving; sleep 3600"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 10m, memory: 32Mi}
+          livenessProbe:
+            exec:
+              # A CPU-bound health check that cannot finish in 1s at 10m CPU.
+              command: ["sh", "-c", "i=0; while [ $i -lt 300000 ]; do i=$((i+1)); done"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 2

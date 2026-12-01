@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommender
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: recommender}
+  template:
+    metadata:
+      labels: {app: recommender}
+    spec:
+      containers:
+        - name: recommender
+          image: python:3.12-alpine
+          command: ["python", "-c"]
+          args:
+            - |
+              print("recommender starting", flush=True)
+              def load_model(path):
+                  raise RuntimeError(f"failed to load model weights from {path}: checksum mismatch")
+              load_model("/models/ranker-v3.bin")

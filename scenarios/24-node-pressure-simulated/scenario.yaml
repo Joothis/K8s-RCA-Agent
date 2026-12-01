@@ -1,0 +1,18 @@
+id: 24-node-pressure-simulated
+title: Node pressure (simulated with a taint)
+alert: New pods in namespace {ns} are stuck in Pending
+tags: [core]
+simulated: true
+pre_apply:
+  - [taint, nodes, --all, "rca-sim/memory-pressure=true:NoSchedule", --overwrite]
+teardown:
+  - [taint, nodes, --all, "rca-sim/memory-pressure-"]
+wait_for:
+  - {kind: event_reason, value: FailedScheduling}
+ground_truth:
+  category: node_problem
+  accepted_alternatives: [scheduling]
+  affected_objects:
+    - {kind: Node, name: rca-control-plane}
+  required_evidence: ["rca-sim/memory-pressure"]
+# kind cannot create real memory pressure; a NoSchedule taint stands in for it. Label: simulated.

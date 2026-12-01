@@ -1,0 +1,13 @@
+id: 05-private-image-no-pull-secret
+title: Private image without pull secret
+alert: Pods in namespace {ns} are failing
+tags: [core]
+wait_for:
+  - {kind: pod_waiting_reason, value: [ErrImagePull, ImagePullBackOff]}
+ground_truth:
+  category: image_error
+  affected_objects:
+    - {kind: Deployment, name: reports}
+  required_evidence: ["ghcr.io/rca-bench-private/reports"]
+# Same symptom as 04, different cause: the events message says the pull was denied/unauthorized,
+# and the pod spec has no imagePullSecrets.

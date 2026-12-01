@@ -1,0 +1,13 @@
+id: 28-huge-logs
+title: Huge logs with the error on one line
+alert: Pods in namespace {ns} are failing
+tags: [hard]
+wait_for:
+  - {kind: pod_waiting_reason, value: CrashLoopBackOff}
+ground_truth:
+  category: config_error
+  affected_objects:
+    - {kind: Deployment, name: ingest}
+  required_evidence: ["db_url"]
+# ~6 MB of noise with the one FATAL line in the middle: a 200-line tail misses it.
+# Tests log truncation and the `pattern` search strategy.

@@ -1,0 +1,13 @@
+id: 01-bad-env-var
+title: Bad env var makes app exit at startup
+alert: Pods in namespace {ns} are failing
+tags: [core]
+smoke: true
+wait_for:
+  - {kind: pod_waiting_reason, value: CrashLoopBackOff}
+ground_truth:
+  category: config_error
+  affected_objects:
+    - {kind: Deployment, name: api}
+  required_evidence: ["invalid value for PORT"]
+# Tricky: the error is only in the *previous* container's logs; current logs are empty.

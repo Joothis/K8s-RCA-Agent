@@ -1,0 +1,17 @@
+id: 23-bad-rollout
+title: Bad rollout (new ReplicaSet broken, old one still serving)
+alert: A deploy of web in namespace {ns} seems stuck
+tags: [core]
+timeout_s: 240
+post_apply:
+  - [rollout, status, deployment/web, -n, "{ns}", --timeout=150s]
+  - [set, image, deployment/web, web=nginx:1.27-alpne, -n, "{ns}"]
+wait_for:
+  - {kind: pod_waiting_reason, value: [ErrImagePull, ImagePullBackOff]}
+ground_truth:
+  category: image_error
+  accepted_alternatives: [config_error]
+  affected_objects:
+    - {kind: Deployment, name: web}
+  required_evidence: ["1.27-alpne"]
+# Partial failure: two healthy old pods still serve. The report must name the new revision.

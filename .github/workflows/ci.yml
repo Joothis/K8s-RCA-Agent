@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type-check
+        run: uv run mypy
+      - name: Unit tests (no cluster, no LLM)
+        run: uv run pytest -q
+      - name: Validate scenarios
+        run: uv run rca-bench validate
+      - name: Helm lint
+        run: helm lint deploy/helm/k8s-rca-agent
+
+  eval-smoke:
+    # 5-scenario smoke eval on a kind cluster with the graph agent. Checks the pipeline end to end;
+    # accuracy is reported, not gated. Skipped for forks (no secret).
+    runs-on: ubuntu-latest
+    needs: check
+    if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: rca
+      - run: uv sync --locked
+      - name: Read-only RBAC
+        run: |
+          kubectl apply -f deploy/rbac.yaml
+          uv run rca-bench verify-rbac
+      - name: Smoke eval
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
+        run: uv run rca-bench run -s smoke --approaches graph --models anthropic:claude-sonnet-5-5 --runs 1 --out results-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-results
+          path: results-ci/
+          if-no-files-found: ignore

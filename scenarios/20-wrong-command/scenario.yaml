@@ -1,0 +1,11 @@
+id: 20-wrong-command
+title: Wrong command or args
+alert: Pods in namespace {ns} are failing
+tags: [core]
+wait_for:
+  - {kind: pod_waiting_reason, value: CrashLoopBackOff}
+ground_truth:
+  category: config_error
+  affected_objects:
+    - {kind: Deployment, name: gateway}
+  required_evidence: ["127"]

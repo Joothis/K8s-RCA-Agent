@@ -1,0 +1,13 @@
+id: 09-readiness-wrong-path
+title: Readiness probe on the wrong path
+alert: Service web in namespace {ns} has no healthy backends
+tags: [core]
+wait_for:
+  - {kind: pod_running_not_ready}
+  - {kind: event_reason, value: Unhealthy}
+ground_truth:
+  category: probe_misconfig
+  affected_objects:
+    - {kind: Deployment, name: web}
+  required_evidence: ["404"]
+# Pod is Running but never Ready, so the Service has no ready endpoints.

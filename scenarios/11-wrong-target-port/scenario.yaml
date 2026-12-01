@@ -1,0 +1,13 @@
+id: 11-wrong-target-port
+title: Wrong Service targetPort
+alert: Requests to service web in namespace {ns} are failing
+tags: [core]
+wait_for:
+  - {kind: deployment_available, name: web}
+  - {kind: log_contains, value: "ERROR: request to http://web failed", selector: app=client}
+ground_truth:
+  category: networking
+  affected_objects:
+    - {kind: Service, name: web}
+  required_evidence: ["9090"]
+# Endpoints exist and are ready, but they point at port 9090 where nothing listens.

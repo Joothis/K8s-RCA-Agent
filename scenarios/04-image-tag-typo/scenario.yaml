@@ -1,0 +1,12 @@
+id: 04-image-tag-typo
+title: Image tag typo
+alert: Pods in namespace {ns} are failing
+tags: [core]
+smoke: true
+wait_for:
+  - {kind: pod_waiting_reason, value: [ErrImagePull, ImagePullBackOff]}
+ground_truth:
+  category: image_error
+  affected_objects:
+    - {kind: Deployment, name: web}
+  required_evidence: ["1.27-alpne"]
